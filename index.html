@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>TOP WIN</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+body{
+  margin:0;
+  font-family:Arial, sans-serif;
+  background:#0b0f1a;
+  color:#fff;
+}
+.hidden{display:none}
+
+/* ---------- LOGIN ---------- */
+#loginBox{
+  max-width:350px;
+  margin:80px auto;
+  padding:20px;
+  background:#11162a;
+  border-radius:10px;
+}
+h1{
+  text-align:center;
+  color:#ff2d2d;
+}
+input,button{
+  width:100%;
+  padding:12px;
+  margin-top:10px;
+  border:none;
+  border-radius:6px;
+  font-size:16px;
+}
+input{background:#1c2240;color:#fff}
+button{background:#ff2d2d;color:#fff;font-weight:bold}
+
+/* ---------- HEADER ---------- */
+header{
+  padding:10px;
+  background:#11162a;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+}
+.wallet{
+  font-size:20px;
+  font-weight:bold;
+  color:#00ff9c;
+}
+.timer{
+  font-size:18px;
+}
+
+/* ---------- GAME ---------- */
+.game{
+  padding:15px;
+}
+.colors{
+  display:flex;
+  gap:10px;
+}
+.color-btn{
+  flex:1;
+  padding:15px;
+  text-align:center;
+  border-radius:8px;
+  font-weight:bold;
+  cursor:pointer;
+}
+.red{background:#ff2d2d}
+.green{background:#00c853}
+
+#betBox{
+  margin-top:15px;
+  background:#11162a;
+  padding:10px;
+  border-radius:8px;
+}
+
+.history{
+  margin-top:15px;
+  background:#11162a;
+  padding:10px;
+  border-radius:8px;
+  max-height:200px;
+  overflow:auto;
+}
+.history h3{margin-top:0}
+.item{
+  border-bottom:1px solid #222;
+  padding:5px 0;
+}
+
+/* popup */
+.popup{
+  position:fixed;
+  inset:0;
+  background:rgba(0,0,0,0.7);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+}
+.popup div{
+  background:#11162a;
+  padding:20px;
+  border-radius:10px;
+  text-align:center;
+}
+</style>
+</head>
+
+<body>
+
+<!-- LOGIN -->
+<div id="loginBox">
+  <h1>TOP WIN</h1>
+  <input id="phone" placeholder="Phone">
+  <input id="pass" type="password" placeholder="Password">
+  <button onclick="login()">Login / Register</button>
+</div>
+
+<!-- DASHBOARD -->
+<div id="dash" class="hidden">
+<header>
+  <div class="wallet">₹ <span id="balance">1000</span></div>
+  <div class="timer">⏱ <span id="time">30</span>s</div>
+</header>
+
+<div class="game">
+  <div class="colors">
+    <div class="color-btn red" onclick="selectColor('RED')">RED</div>
+    <div class="color-btn green" onclick="selectColor('GREEN')">GREEN</div>
+  </div>
+
+  <div id="betBox" class="hidden">
+    <p>Selected: <b id="selColor"></b></p>
+    <input id="amount" type="number" placeholder="Enter amount">
+    <button onclick="placeBet()">Bet Now</button>
+    <button onclick="cancelBet()" style="background:#555">Cancel</button>
+  </div>
+
+  <div class="history">
+    <h3>Game History</h3>
+    <div id="gameHistory"></div>
+  </div>
+
+  <div class="history">
+    <h3>My Bet History</h3>
+    <div id="myHistory"></div>
+  </div>
+</div>
+</div>
+
+<!-- POPUP -->
+<div id="popup" class="popup hidden">
+  <div>
+    <h2 id="popText"></h2>
+    <button onclick="closePop()">OK</button>
+  </div>
+</div>
+
+<audio id="beep">
+  <source src="https://actions.google.com/sounds/v1/alarms/beep_short.ogg">
+</audio>
+
+<script>
+let balance=1000;
+let selected=null;
+let timer=30;
+
+function login(){
+  document.getElementById('loginBox').classList.add('hidden');
+  document.getElementById('dash').classList.remove('hidden');
+}
+
+function selectColor(c){
+  selected=c;
+  document.getElementById('selColor').innerText=c;
+  document.getElementById('betBox').classList.remove('hidden');
+}
+
+function cancelBet(){
+  document.getElementById('betBox').classList.add('hidden');
+}
+
+function placeBet(){
+  let amt=Number(amount.value);
+  if(amt<=0||amt>balance)return alert("Invalid amount");
+  balance-=amt;
+  document.getElementById('balance').innerText=balance;
+
+  let win=Math.random()>0.5;
+  let res=win?selected:(selected=="RED"?"GREEN":"RED");
+  if(win) balance+=amt*2;
+
+  document.getElementById('balance').innerText=balance;
+  addHistory(res);
+  addMyHistory(selected,win,amt);
+
+  showPop(win?"🎉 YOU WIN":"😔 SORRY LOSS");
+  cancelBet();
+}
+
+function addHistory(r){
+  gameHistory.innerHTML=`<div class="item">${r}</div>`+gameHistory.innerHTML;
+}
+function addMyHistory(c,w,a){
+  myHistory.innerHTML=`<div class="item">${c} | ${w?"WIN":"LOSS"} | ₹${a}</div>`+myHistory.innerHTML;
+}
+
+function showPop(t){
+  popText.innerText=t;
+  popup.classList.remove('hidden');
+}
+function closePop(){
+  popup.classList.add('hidden');
+}
+
+/* TIMER */
+setInterval(()=>{
+  timer--;
+  time.innerText=timer;
+  if(timer<=3) beep.play();
+  if(timer==0){
+    timer=30;
+  }
+},1000);
+</script>
+</body>
+</html>
